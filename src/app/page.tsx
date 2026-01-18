@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import {
   Linkedin,
   Mail,
@@ -16,7 +17,7 @@ import {
 import styles from "./page.module.css";
 
 export default function Home() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { data: session, status } = useSession();
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("Excited about the role - [Your Name]");
@@ -24,10 +25,14 @@ export default function Home() {
     "Hi [Recruiter Name],\n\nI recently saw your profile on LinkedIn and was very impressed with your work at [Company]. I'm reaching out because I'm highly interested in the [Job Title] role and would love to discuss how my background in [Your Field] could benefit your team.\n\nBest regards,\n[Your Name]"
   );
 
-  const handleLogin = () => setIsLoggedIn(true);
-  const handleLogout = () => setIsLoggedIn(false);
+  const handleLogin = () => signIn("google");
+  const handleLogout = () => signOut();
 
-  if (!isLoggedIn) {
+  if (status === "loading") {
+    return <div className={styles.loading}>Loading...</div>; // Simple loading state
+  }
+
+  if (!session) {
     return (
       <div className={styles.landingContainer}>
         <nav className={styles.nav}>
@@ -103,8 +108,14 @@ export default function Home() {
         <header className={styles.dashboardHeader}>
           <h2>Email Dashboard</h2>
           <div className={styles.userInfo}>
-            <span>Welcome, Ujwal</span>
-            <div className={styles.avatar}>U</div>
+            <span>Welcome, {session?.user?.name || "User"}</span>
+            <div className={styles.avatar}>
+              {session?.user?.image ? (
+                <img src={session.user.image} alt="User" />
+              ) : (
+                session?.user?.name?.[0] || "U"
+              )}
+            </div>
           </div>
         </header>
 
